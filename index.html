@@ -3,215 +3,297 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Base monetaria BCRA</title>
+<title>Pasivos del BCRA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;112,800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sobria, como la mesa de gráficos de un diario financiero.
-   IDEA: una pizarra de horarios suiza: cifras grandes colgadas a la izquierda, regla gruesa arriba.
-   PICTURE: la serie de la base monetaria a todo el ancho, con cursor de lectura.
-   COLOUR and TYPE: blanco, negro, rojo señal #e4002b, un gris; Archivo ancho 800 + Archivo.
-   LAYOUT: borde izquierdo estricto, columna de cifras a la izquierda y gráfico a la derecha; se apila bajo 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#767676,#9a9a9a);--rule:light-dark(#e4e4e4,#2a2a2a);--red:#e4002b;--fill:light-dark(rgba(228,0,43,.08),rgba(228,0,43,.16))}
+   IDEA: una pizarra de horarios suiza: cifras grandes en fila, regla gruesa sobre cada tablero.
+   PICTURE: cinco series del BCRA a todo el ancho, cada una con su botonera y cursor de lectura.
+   COLOUR and TYPE: blanco, negro, rojo señal #e4002b, un gris y un azul para el eje derecho; Archivo ancho 800 + Archivo.
+   LAYOUT: borde izquierdo estricto; por tablero: título, cifras, controles, gráfico. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#767676,#9a9a9a);--rule:light-dark(#e4e4e4,#2a2a2a);--red:#e4002b;--blue:light-dark(#0a5cff,#6b9bff);--fill:light-dark(rgba(228,0,43,.08),rgba(228,0,43,.16))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
-.top{border-top:10px solid var(--ink);padding-bottom:12px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1340px;margin:0 auto}
+.top{border-top:10px solid var(--ink);padding-bottom:8px}
 .lbl{font-size:14px;font-weight:600;color:var(--grey);margin:0 0 10px}
-h1{font-weight:800;font-stretch:112%;font-size:clamp(30px,4.4vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance;max-width:22ch}
-.sub{margin:0;color:var(--grey);max-width:70ch}
-.grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-top:20px}
-.kpis{margin:0;border-top:3px solid var(--ink)}
-.kpis div{padding:14px 0 16px;border-bottom:1px solid var(--rule)}
-.kpis dt{font-size:14px;color:var(--grey)}
-.kpis dd{margin:2px 0 0;font-weight:800;font-stretch:112%;font-size:clamp(26px,2.6vw,34px);line-height:1.1;white-space:nowrap}
-.kpis small{display:block;font-size:13px;color:var(--grey);font-weight:400;font-stretch:100%;white-space:normal}
-.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+h1{font-weight:800;font-stretch:112%;font-size:clamp(30px,4.4vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:800;font-stretch:112%;font-size:clamp(22px,2.6vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 16px;color:var(--grey);max-width:75ch}
+.links{display:flex;gap:8px 18px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.links a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--red);padding:6px 0}
+.chart{border-top:4px solid var(--ink);margin-top:clamp(12px,2vw,24px)}
+.find{margin:0 0 14px;color:var(--grey)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:0 0 18px}
+.kpis div{padding:10px 0 12px;border-top:1px solid var(--rule)}
+.kpis dt{font-size:13px;color:var(--grey)}
+.kpis dd{margin:2px 0 0;font-weight:800;font-stretch:112%;font-size:clamp(20px,2.2vw,28px);line-height:1.1;white-space:nowrap}
+.kpis small{display:block;font-size:13px;color:var(--grey)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
 .seg{display:inline-flex;border:2px solid var(--ink);flex-wrap:wrap}
-.seg button,.ghost{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button,.tg button,.ghost{font:600 14px Archivo,sans-serif;min-height:42px;padding:0 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .seg button+button{border-left:2px solid var(--ink)}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.seg button:disabled{color:var(--grey);cursor:not-allowed}
+.seg button.on,.tg button.on{background:var(--ink);color:var(--bg)}
+.tg{display:contents}
+.tg button{border:2px solid var(--ink)}
+.tg button[data-t=ratio]{border-color:var(--blue)}
+.tg button[data-t=ratio].on{background:var(--blue);color:#fff}
+button:disabled{opacity:.35;cursor:not-allowed}
 .ghost{border:2px solid var(--rule)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
-.chk input{width:20px;height:20px;accent-color:var(--red)}
-.unit{font-size:13px;color:var(--grey);margin:0 0 4px}
-.fig{position:relative;min-height:420px;border-top:3px solid var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--grey);margin:0 0 4px}
+.lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:18px;height:0;border-top:3px solid currentColor}
+.fig{position:relative;min-height:380px;border-top:3px solid var(--ink)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .fig text{font:12px Archivo,sans-serif;fill:var(--grey)}
-.tip{position:absolute;top:10px;pointer-events:none;background:var(--bg);border:2px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.4;white-space:nowrap;z-index:2}
+.fig text.r{fill:var(--blue)}
+.tip{position:absolute;top:10px;pointer-events:none;background:var(--bg);border:2px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;z-index:2}
 .tip b{display:block;font-size:14px}
 .msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;color:var(--grey);padding:20px}
 .msg[hidden]{display:none}
 .notes{color:var(--grey);font-size:14px;border-top:1px solid var(--rule);margin-top:24px}
-.notes p{max-width:80ch;margin:0 0 8px}
+.notes p{max-width:85ch;margin:0 0 8px}
 .notes a{color:inherit}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;order:2}.fig{min-height:340px}}
-@media(max-width:420px){.kpis dd{font-size:24px}.seg button{padding:0 10px}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:320px}}
+@media(max-width:420px){.seg button,.tg button{padding:0 9px}}
 </style>
 </head>
 <body>
 <header class="band top">
-  <p class="lbl">Banco Central de la República Argentina · Base monetaria</p>
-  <h1 id="h">Base monetaria</h1>
+  <p class="lbl">Banco Central de la República Argentina · datos diarios en vivo</p>
+  <h1>Pasivos del BCRA y liquidez en pesos</h1>
   <p class="sub" id="sub">Descargando datos del BCRA…</p>
+  <nav class="links" id="nav"></nav>
 </header>
-<main class="band grid">
-  <dl class="kpis" id="kpis">
-    <div><dt>Último dato</dt><dd id="k1">–</dd><small id="k1s"></small></div>
-    <div><dt>Variación en 30 días</dt><dd id="k2">–</dd><small id="k2s"></small></div>
-    <div><dt>Variación interanual</dt><dd id="k3">–</dd><small id="k3s"></small></div>
-    <div><dt>Máximo del período</dt><dd id="k4">–</dd><small id="k4s"></small></div>
-  </dl>
-  <section>
-    <div class="ctrls">
-      <div class="seg" role="group" aria-label="Unidad">
-        <button type="button" data-mode="nom">Pesos corrientes</button>
-        <button type="button" data-mode="real">Ajustada por CER</button>
-      </div>
-      <div class="seg" role="group" aria-label="Período">
-        <button type="button" data-range="1">1A</button><button type="button" data-range="3">3A</button><button type="button" data-range="5">5A</button><button type="button" data-range="10">10A</button><button type="button" data-range="all">Todo</button>
-      </div>
-      <label class="chk"><input type="checkbox" id="log"> Escala logarítmica</label>
-      <button type="button" class="ghost" id="csv">Descargar CSV</button>
-    </div>
-    <p class="unit" id="unit">Billones de pesos</p>
-    <div class="fig" id="fig">
-      <svg id="chart" role="img" aria-label="Gráfico de la base monetaria"></svg>
-      <div class="tip" id="tip" hidden></div>
-      <div class="msg" id="msg"><span id="msgt">Descargando datos del BCRA…</span></div>
-    </div>
-  </section>
-</main>
+<main id="charts"></main>
 <footer class="band notes">
-  <p><b>Fuente:</b> API de Estadísticas Monetarias v4.0 del BCRA (<a href="https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp">catálogo de APIs</a>): variable 15 (base monetaria, millones de ARS, diaria) y variable 30 (CER, base 2/2/2002 = 1). Los datos se consultan en vivo cada vez que se abre la página.</p>
-  <p><b>Ajuste:</b> valor en pesos de hoy = valor nominal × CER de hoy ÷ CER de la fecha. El CER sigue al IPC con rezago, así que los meses más recientes todavía no reflejan toda la inflación. La serie ajustada empieza el 2/2/2002, cuando arranca el CER.</p>
+  <p><b>Fuente:</b> API de Estadísticas Monetarias v4.0 del BCRA (<a href="https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp">catálogo de APIs</a>). Variables: 15 base monetaria; 198 «Otros» (posición del BCRA en pases/repo, desde el 15/07/2025); 1265 depósitos del gobierno en el BCRA en pesos (desde 2024); 19 cuentas corrientes de las entidades en el BCRA; 1369 depósitos totales en pesos del total de sectores; 30 CER. Todo en millones de ARS; se consulta en vivo al abrir la página.</p>
+  <p><b>Ajuste por CER:</b> valor en pesos de hoy = valor nominal × CER de hoy ÷ CER de la fecha. El CER sigue al IPC con rezago, así que los meses recientes todavía no reflejan toda la inflación. Las series ajustadas empiezan el 2/2/2002.</p>
+  <p><b>Cálculos:</b> promedio semanal = promedio de las ruedas de lunes a viernes; promedio mensual = promedio de las ruedas del mes. Las medias móviles se calculan sobre ruedas diarias y solo se muestran con frecuencia diaria. La línea punteada marca el promedio de cada mes del período elegido. El ratio CC/depósitos es el promedio mensual de las cuentas corrientes en el BCRA dividido por el promedio de los depósitos totales en pesos del mes anterior, en valores nominales; el mes en curso usa las ruedas disponibles.</p>
 </footer>
 <script>
 {
-const API='https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias', ID_BASE=15, ID_CER=30;
-const $=s=>document.querySelector(s);
-const pad=n=>String(n).padStart(2,'0');
-const now=new Date(), hoy=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const API='https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias';
+const CFG=[
+  {id:'base',v:15,desde:'1996-01-01',title:'Base monetaria',range:'5'},
+  {id:'repo',v:198,desde:'2025-07-01',title:'Otros pasivos del BCRA: posición en pases (repo)',range:'all'},
+  {id:'tesoro',v:1265,desde:'2024-01-01',title:'Depósitos del Tesoro en el BCRA, en pesos',range:'all'},
+  {id:'cc',v:19,desde:'2001-06-01',title:'Cuentas corrientes de los bancos en el BCRA',range:'1',ratio:true},
+  {id:'dep',v:1369,desde:'1999-12-30',title:'Depósitos totales en pesos',range:'1'}
+];
+const RANGES=[['6m','6M'],['1','1A'],['3','3A'],['5','5A'],['10','10A'],['all','Todo']];
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const tx=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const DAY=864e5;
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(),hoy=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const tx=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)||1);
 const fd=s=>`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`;
 const num=(v,o)=>v.toLocaleString('es-AR',o);
-const money=v=>v>=1e6?`$${num(v/1e6,{minimumFractionDigits:1,maximumFractionDigits:v>=1e7?1:2})} bill.`:v>=1e3?`$${num(v/1e3,{maximumFractionDigits:1})} mil M`:`$${num(v,{maximumFractionDigits:0})} M`;
+const money=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?`${s}$${num(a/1e6,{minimumFractionDigits:2,maximumFractionDigits:2})} bill.`:a>=1e3?`${s}$${num(a/1e3,{maximumFractionDigits:1})} mil M`:`${s}$${num(a,{maximumFractionDigits:0})} M`};
 const pct=v=>v==null||!isFinite(v)?'–':`${v>0?'+':v<0?'−':''}${num(Math.abs(v),{minimumFractionDigits:1,maximumFractionDigits:1})}%`;
+const shift=(d,mo)=>new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1-mo,+d.slice(8,10))).toISOString().slice(0,10);
+const mStart=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,1);
+const mEnd=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7),1);
+const prevKey=k=>{let y=+k.slice(0,4),m=+k.slice(5,7)-1;if(!m){m=12;y--}return `${y}-${pad(m)}`};
+const monday=x=>x-((new Date(x).getUTCDay()+6)%7)*DAY;
+const byMonth=a=>{const g=new Map();for(const p of a){const k=p.d.slice(0,7),o=g.get(k)||{s:0,c:0};o.s+=p.y;o.c++;g.set(k,o)}return new Map([...g].map(([k,o])=>[k,o.s/o.c]))};
 
-let st={mode:'nom',range:'10',log:false};
-try{Object.assign(st,JSON.parse(localStorage.getItem('bm-st')||'{}'))}catch(e){}
-let all=[], view=[], cerD=[], cerV=[], cerHoy=0, cerHoyD='';
-
+let cerD=[],cerV=[],cerHoy=0,cerHoyD='';
+const cerAt=s=>{let lo=0,hi=cerD.length-1,r=-1;while(lo<=hi){const k=(lo+hi)>>1;if(cerD[k]<=s){r=k;lo=k+1}else hi=k-1}return r<0?null:cerV[r]};
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()}
-const prog={};
-function showProg(){const g=Object.values(prog).reduce((a,p)=>a+p[0],0),n=Object.values(prog).reduce((a,p)=>a+p[1],0);$('#msgt').textContent=`Descargando datos del BCRA… ${num(g)} de ${num(n||0)}`}
-async function serie(id,desde){
-  const L=3000,u=o=>`${API}/${id}?desde=${desde}&hasta=${hoy}&limit=${L}&offset=${o}`;
-  const first=await getJSON(u(0)), n=first.metadata?.resultset?.count||0, det=j=>j.results?.[0]?.detalle||[];
-  prog[id]=[det(first).length,n];showProg();
-  const rest=[];for(let o=L;o<n;o+=L)rest.push(getJSON(u(o)).then(j=>{prog[id][0]+=det(j).length;showProg();return j}));
+async function serie(id,desde,prog){
+  const L=3000,u=o=>`${API}/${id}?desde=${desde}&hasta=${hoy}&limit=${L}&offset=${o}`,det=j=>j.results?.[0]?.detalle||[];
+  const first=await getJSON(u(0)),n=first.metadata?.resultset?.count||0;let got=det(first).length;prog&&prog(got,n);
+  const rest=[];for(let o=L;o<n;o+=L)rest.push(getJSON(u(o)).then(j=>{got+=det(j).length;prog&&prog(got,n);return j}));
   const m=new Map();for(const j of [first,...await Promise.all(rest)])for(const x of det(j)){const v=+x.valor;if(isFinite(v))m.set(String(x.fecha).slice(0,10),v)}
   return [...m].sort((a,b)=>a[0]<b[0]?-1:1);
 }
-function cerAt(s){let lo=0,hi=cerD.length-1,r=-1;while(lo<=hi){const k=(lo+hi)>>1;if(cerD[k]<=s){r=k;lo=k+1}else hi=k-1}return r<0?null:cerV[r]}
 
-async function load(){
-  $('#msg').hidden=false;$('#msgt').textContent='Descargando datos del BCRA…';
+const tpl=c=>`<section class="band chart" id="${c.id}">
+ <h2>${c.title}</h2><p class="find" data-k="find">Cargando…</p>
+ <dl class="kpis">
+  <div><dt>Último dato</dt><dd data-k="k1">–</dd><small data-k="k1s"></small></div>
+  <div><dt>Variación en 30 días</dt><dd data-k="k2">–</dd><small data-k="k2s"></small></div>
+  <div><dt>Variación interanual</dt><dd data-k="k3">–</dd><small data-k="k3s"></small></div>
+  <div><dt>Máximo del período</dt><dd data-k="k4">–</dd><small data-k="k4s"></small></div>
+ </dl>
+ <div class="ctrls">
+  <div class="seg" data-g="mode" role="group" aria-label="Unidad"><button type="button" data-v="nom">Corrientes</button><button type="button" data-v="real">Ajustada por CER</button></div>
+  <div class="seg" data-g="range" role="group" aria-label="Período">${RANGES.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>
+  <div class="seg" data-g="freq" role="group" aria-label="Frecuencia"><button type="button" data-v="d">Diaria</button><button type="button" data-v="w">Prom. semanal</button><button type="button" data-v="m">Prom. mensual</button></div>
+  <div class="seg" data-g="type" role="group" aria-label="Tipo de gráfico"><button type="button" data-v="line">Líneas</button><button type="button" data-v="bar">Barras</button></div>
+  <div class="tg"><button type="button" data-t="ma5">MM 5 ruedas</button><button type="button" data-t="ma22">MM 22 ruedas</button><button type="button" data-t="avg">Promedio del mes</button>${c.ratio?'<button type="button" data-t="ratio">Ratio CC / depósitos mes ant.</button>':''}<button type="button" data-t="log">Escala log.</button></div>
+  <button type="button" class="ghost" data-a="csv">Descargar CSV</button>
+ </div>
+ <div class="meta"><span data-k="unit"></span><span data-k="lg" style="display:contents"></span></div>
+ <div class="fig"><svg role="img" aria-label="${c.title}"></svg><div class="tip" hidden></div><div class="msg"><span data-k="msg">Descargando datos del BCRA…</span></div></div>
+</section>`;
+document.getElementById('charts').innerHTML=CFG.map(tpl).join('');
+document.getElementById('nav').innerHTML=CFG.map(c=>`<a href="#${c.id}">${c.title.split(':')[0].replace(', en pesos','')}</a>`).join('');
+
+const charts={};
+function makeChart(cfg){
+  const el=document.getElementById(cfg.id),k=n=>el.querySelector(`[data-k="${n}"]`);
+  const ch={cfg,el,k,svg:el.querySelector('svg'),tip:el.querySelector('.tip'),daily:null,res:null,geo:null,
+    st:{mode:'nom',range:cfg.range,freq:'d',type:'line',ma5:false,ma22:false,avg:false,ratio:false,log:false}};
+  try{Object.assign(ch.st,JSON.parse(localStorage.getItem('bm2-'+cfg.id)||'{}'))}catch(e){}
+  el.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ch.st[g.dataset.g]=b.dataset.v;update(ch)}));
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ch.st[b.dataset.t]=!ch.st[b.dataset.t];update(ch)});
+  el.querySelector('[data-a=csv]').onclick=()=>csv(ch);
+  ch.svg.addEventListener('pointermove',e=>hover(ch,e));ch.svg.addEventListener('pointerdown',e=>hover(ch,e));ch.svg.addEventListener('pointerleave',()=>leave(ch));
+  ch.ro=new ResizeObserver(()=>draw(ch));ch.ro.observe(ch.svg);
+  sync(ch);return ch;
+}
+function sync(ch){
+  const s=ch.st,el=ch.el;
+  el.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=s[g.dataset.g]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
+  el.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t;b.classList.toggle('on',!!s[t]);b.setAttribute('aria-pressed',!!s[t]);
+    b.disabled=(t==='ma5'||t==='ma22')?s.freq!=='d':t==='log'?s.type==='bar':t==='ratio'?!(charts.dep&&charts.dep.daily):false;
+    if(t==='ratio')b.title=b.disabled?'Esperando los datos de depósitos totales':''});
+}
+
+async function loadChart(ch,cerP){
+  const msg=ch.el.querySelector('.msg');msg.hidden=false;ch.k('msg').textContent='Descargando datos del BCRA…';
+  ch.el.querySelector('#r-'+ch.cfg.id)?.remove();
   try{
-    const [b,c]=await Promise.all([serie(ID_BASE,'1996-01-01'),serie(ID_CER,'2002-01-01')]);
-    if(!b.length||!c.length)throw new Error('la API devolvió series vacías');
-    cerD=c.map(x=>x[0]);cerV=c.map(x=>x[1]);
-    const ci=cerD.length-1-[...cerD].reverse().findIndex(d=>d<=hoy);
-    cerHoy=cerV[ci];cerHoyD=cerD[ci];
-    all=b.map(([d,n])=>{const c=d>=cerD[0]?cerAt(d):null;return{d,x:tx(d),n,r:c?n*cerHoy/c:null}});
-    $('#msg').hidden=true;headline();render();
+    const [raw]=await Promise.all([serie(ch.cfg.v,ch.cfg.desde,(g,n)=>ch.k('msg').textContent=`Descargando datos del BCRA… ${num(g)} de ${num(n)}`),cerP]);
+    if(!raw.length)throw new Error('la API devolvió una serie vacía');
+    ch.daily=raw.map(([d,n])=>{const c=d>=cerD[0]?cerAt(d):null;return{d,x:tx(d),n,r:c?n*cerHoy/c:null}});
+    msg.hidden=true;finding(ch);update(ch);
+    if(ch.cfg.id==='dep'&&charts.cc){sync(charts.cc);if(charts.cc.daily)update(charts.cc)}
   }catch(e){
-    $('#msgt').textContent=`No se pudo leer la API del BCRA (${e.message}). Puede estar caída momentáneamente.`;
-    if(!$('#retry')){const btn=document.createElement('button');btn.id='retry';btn.className='ghost';btn.type='button';btn.textContent='Reintentar';btn.onclick=load;$('#msg').append(btn)}
-    $('#sub').textContent='Sin datos por ahora.';
+    ch.k('msg').textContent=`No se pudo leer la API del BCRA (${e.message}).`;ch.k('find').textContent='Sin datos por ahora.';
+    const b=document.createElement('button');b.type='button';b.className='ghost';b.id='r-'+ch.cfg.id;b.textContent='Reintentar';b.onclick=()=>loadChart(ch,cerP);msg.append(b);
   }
 }
-function ago(pts,days){const lim=pts[pts.length-1].x-days*864e5;let r=null;for(const p of pts){if(p.x<=lim)r=p;else break}return r}
-function headline(){
-  const pr=all.filter(p=>p.r!=null),last=pr[pr.length-1],y=ago(pr,365);
-  if(last&&y){const v=(last.r/y.r-1)*100;$('#h').textContent=`En pesos de hoy, la base monetaria ${v>=0?'creció':'cayó'} ${pct(Math.abs(v)).replace('+','')} en el último año`}
-  $('#sub').textContent=`Último dato: ${fd(all[all.length-1].d)}. Ajuste por CER al ${fd(cerHoyD)} (${num(cerHoy,{maximumFractionDigits:4})}).`;
+function ago(a,days){const lim=a[a.length-1].x-days*DAY;let r=null;for(const p of a){if(p.x<=lim)r=p;else break}return r}
+function finding(ch){
+  const R=ch.daily.filter(p=>p.r!=null),N=ch.daily,lr=R[R.length-1],ln=N[N.length-1];
+  const yr=R.length?ago(R,365):null,yn=ago(N,365),mr=R.length?ago(R,30):null,mn=ago(N,30);
+  ch.k('find').textContent=yr&&yn?`En el último año: ${pct((lr.r/yr.r-1)*100)} ajustado por CER y ${pct((ln.n/yn.n-1)*100)} en pesos corrientes.`
+    :mr&&mn?`En los últimos 30 días: ${pct((lr.r/mr.r-1)*100)} ajustado por CER y ${pct((ln.n/mn.n-1)*100)} en pesos corrientes.`:'';
 }
-function render(){
-  try{localStorage.setItem('bm-st',JSON.stringify(st))}catch(e){}
-  const real=st.mode==='real';
-  document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===st.mode);b.setAttribute('aria-pressed',b.dataset.mode===st.mode)});
-  document.querySelectorAll('[data-range]').forEach(b=>{b.classList.toggle('on',b.dataset.range===st.range);b.setAttribute('aria-pressed',b.dataset.range===st.range)});
-  $('#log').checked=st.log;
-  if(!all.length)return;
-  let pts=all.filter(p=>!real||p.r!=null).map(p=>({...p,y:real?p.r:p.n}));
-  const full=pts, last=pts[pts.length-1];
-  if(st.range!=='all'){const cut=`${+last.d.slice(0,4)-+st.range}${last.d.slice(4)}`;pts=pts.filter(p=>p.d>=cut)}
-  view=pts;
-  $('#unit').textContent=real?`Billones de pesos del ${fd(cerHoyD)} (ajustado por CER)`+(st.range==='all'?' · desde 2002':''):'Billones de pesos corrientes';
-  const m1=ago(full,30),m12=ago(full,365);
-  $('#k1').textContent=money(last.y);$('#k1s').textContent=`al ${fd(last.d)}`;
-  $('#k2').textContent=m1?pct((last.y/m1.y-1)*100):'–';$('#k2s').textContent=m1?`desde ${fd(m1.d)}`:'';
-  $('#k3').textContent=m12?pct((last.y/m12.y-1)*100):'–';$('#k3s').textContent=m12?`desde ${fd(m12.d)}`:'';
-  const mx=pts.reduce((a,p)=>p.y>a.y?p:a,pts[0]);
-  $('#k4').textContent=money(mx.y);$('#k4s').textContent=`el ${fd(mx.d)} · hoy está ${pct((last.y/mx.y-1)*100)}`;
-  draw();
+function agg(days,f){
+  const g=new Map();for(const p of days){const key=f==='m'?p.d.slice(0,7):monday(p.x);let o=g.get(key);if(!o)g.set(key,o={key,s:0,c:0,d:p.d});o.s+=p.y;o.c++}
+  return [...g.values()].map(o=>f==='m'?{x:Date.UTC(+o.key.slice(0,4),+o.key.slice(5,7)-1,15),y:o.s/o.c,key:o.key,lab:`${MES[+o.key.slice(5,7)-1]} ${o.key.slice(0,4)} · promedio de ${o.c} ruedas`}
+    :{x:o.key+2*DAY,y:o.s/o.c,key:o.d,lab:`Semana del ${fd(o.d)} · promedio de ${o.c} ruedas`});
+}
+function compute(ch){
+  const s=ch.st,real=s.mode==='real';
+  const all=ch.daily.filter(p=>!real||p.r!=null).map(p=>({d:p.d,x:p.x,y:real?p.r:p.n}));
+  if(all.length<2)return null;
+  const ma=(n,f)=>{let sum=0;all.forEach((p,i)=>{sum+=p.y;if(i>=n)sum-=all[i-n].y;p[f]=i>=n-1?sum/n:null})};
+  if(s.freq==='d'){if(s.ma5)ma(5,'m5');if(s.ma22)ma(22,'m22')}
+  const last=all[all.length-1],cut=s.range==='all'?'':shift(last.d,s.range==='6m'?6:12*+s.range);
+  const days=all.filter(p=>p.d>=cut);if(days.length<2)return null;
+  let pts,dom;
+  if(s.freq==='d'){pts=days.map(p=>({...p,key:p.d,lab:fd(p.d)}));dom=[days[0].x-DAY/2,last.x+DAY/2]}
+  else{pts=agg(days,s.freq);dom=s.freq==='m'?[mStart(days[0].d),mEnd(last.d)]:[monday(days[0].x),monday(last.x)+5*DAY]}
+  const seg=(k,y)=>({k,x0:Math.max(dom[0],mStart(k)),x1:Math.min(dom[1],mEnd(k)),y});
+  const avgs=s.avg?[...byMonth(days)].map(([k,y])=>seg(k,y)):[];
+  let ratio=[];
+  if(s.ratio&&ch.cfg.ratio&&charts.dep?.daily){
+    const cc=byMonth(ch.daily.map(p=>({d:p.d,y:p.n}))),dp=byMonth(charts.dep.daily.map(p=>({d:p.d,y:p.n})));
+    for(const [k,v] of cc){const pv=dp.get(prevKey(k));if(pv&&mEnd(k)>dom[0]&&mStart(k)<dom[1])ratio.push(seg(k,v/pv*100))}
+  }
+  return {all,days,pts,dom,avgs,ratio,real};
+}
+function update(ch){
+  try{localStorage.setItem('bm2-'+ch.cfg.id,JSON.stringify(ch.st))}catch(e){}
+  sync(ch);if(!ch.daily)return;
+  const R=ch.res=compute(ch),s=ch.st,k=ch.k;
+  if(!R){ch.svg.innerHTML='';k('unit').textContent='No hay datos suficientes en este período.';return}
+  const last=R.all[R.all.length-1],m1=ago(R.all,30),m12=ago(R.all,365),mx=R.days.reduce((a,p)=>p.y>a.y?p:a,R.days[0]);
+  k('k1').textContent=money(last.y);k('k1s').textContent=`al ${fd(last.d)}`;
+  k('k2').textContent=m1?pct((last.y/m1.y-1)*100):'–';k('k2s').textContent=m1?`desde ${fd(m1.d)}`:'';
+  k('k3').textContent=m12?pct((last.y/m12.y-1)*100):'–';k('k3s').textContent=m12?`desde ${fd(m12.d)}`:'sin un año de datos';
+  k('k4').textContent=money(mx.y);k('k4s').textContent=`el ${fd(mx.d)} · hoy ${pct((last.y/mx.y-1)*100)}`;
+  k('unit').textContent=(R.real?`Billones de pesos del ${fd(cerHoyD)} (CER)`:'Billones de pesos corrientes')+(s.freq==='w'?' · promedios semanales':s.freq==='m'?' · promedios mensuales':'');
+  const L=[['var(--red)','Serie','solid']];
+  if(s.freq==='d'&&s.ma5)L.push(['var(--ink)','MM 5 ruedas','solid']);
+  if(s.freq==='d'&&s.ma22)L.push(['var(--grey)','MM 22 ruedas','solid']);
+  if(s.avg)L.push(['var(--ink)','Promedio del mes','dashed']);
+  if(R.ratio.length)L.push(['var(--blue)','Ratio CC / depósitos del mes anterior (eje derecho, %)','solid']);
+  k('lg').innerHTML=L.length>1?L.map(([c,t,b])=>`<span class="lg" style="color:${c}"><i class="sw" style="border-top-style:${b}"></i><span style="color:var(--grey)">${t}</span></span>`).join(''):'';
+  draw(ch);
 }
 
-const svg=$('#chart'),tip=$('#tip');let geo=null;
-function linTicks(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const o=[];for(let i=0;i*s<max+s;i++){o.push(i*s);if(i*s>=max)break}return o}
+function step(raw){const p=10**Math.floor(Math.log10(raw));return [1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999)}
+function nice(lo,hi,n){if(hi<=lo)hi=lo+Math.abs(lo||1)*.1;const s=step((hi-lo)/n),a=Math.floor(lo/s+1e-9),b=Math.ceil(hi/s-1e-9),o=[];for(let i=a;i<=b;i++)o.push(+(i*s).toPrecision(12));return o}
 function logTicks(a,b){let o=[];for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++)for(const k of [1,2,5])o.push(k*10**e);o=o.filter(v=>v>=a&&v<=b);if(o.length>8)o=o.filter(v=>Math.log10(v)%1===0);return o}
-function draw(){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||view.length<2)return;
-  const sm=W<520,m={l:sm?40:52,r:sm?8:14,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
-  const x0=view[0].x,x1=view[view.length-1].x,ys=view.map(p=>p.y);
-  let lo=Math.min(...ys),hi=Math.max(...ys),yt,Y;
-  if(st.log){lo*=.92;hi*=1.08;yt=logTicks(lo,hi);const a=Math.log(lo),b=Math.log(hi);Y=v=>m.t+ih-(Math.log(v)-a)/(b-a)*ih}
-  else{yt=linTicks(hi/1e6,sm?4:6).map(v=>v*1e6);lo=0;hi=yt[yt.length-1];Y=v=>m.t+ih-v/hi*ih}
-  const X=v=>m.l+(v-x0)/(x1-x0)*iw;
-  const fmtY=v=>num(v/1e6,{maximumSignificantDigits:3});
+function draw(ch){
+  const R=ch.res,svg=ch.svg,W=svg.clientWidth,H=svg.clientHeight;if(!R||!W||!H)return;
+  const s=ch.st,sm=W<520,hasR=R.ratio.length>0,f=v=>v.toFixed(1);
+  const m={l:sm?40:52,r:hasR?(sm?42:52):(sm?8:14),t:14,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const [x0,x1]=R.dom,X=v=>m.l+(v-x0)/(x1-x0)*iw;
+  const ma=s.freq==='d',vals=R.pts.map(p=>p.y);
+  if(ma)for(const p of R.pts){if(s.ma5&&p.m5!=null)vals.push(p.m5);if(s.ma22&&p.m22!=null)vals.push(p.m22)}
+  for(const a of R.avgs)vals.push(a.y);
+  let lo=Math.min(...vals),hi=Math.max(...vals),yt,Y;
+  const useLog=s.log&&s.type==='line'&&lo>0;
+  if(useLog){lo*=.92;hi*=1.08;yt=logTicks(lo,hi);const a=Math.log(lo),b=Math.log(hi);Y=v=>m.t+ih-(Math.log(v)-a)/(b-a)*ih}
+  else{yt=nice(Math.min(0,lo),Math.max(0,hi),sm?4:6);lo=yt[0];hi=yt[yt.length-1];Y=v=>m.t+ih-(v-lo)/(hi-lo)*ih}
   let g='';
-  for(const v of yt){const y=Y(v).toFixed(1);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--rule)"/><text x="${m.l-6}" y="${y}" dy="4" text-anchor="end">${fmtY(v)}</text>`}
-  const days=(x1-x0)/864e5,ticks=[];
-  if(days<900){const step=days<400?2:days<700?3:4,d0=new Date(x0);for(let y=d0.getUTCFullYear(),mo=d0.getUTCMonth()+1;;mo++){if(mo>11){mo=0;y++}const t=Date.UTC(y,mo,1);if(t>x1)break;if(mo%step===0)ticks.push([t,`${MES[mo]} ${String(y).slice(2)}`])}}
-  else{const y0=new Date(x0).getUTCFullYear()+1,y1=new Date(x1).getUTCFullYear(),max=Math.max(2,Math.floor(iw/(sm?52:64))),step=[1,2,5,10].find(s=>(y1-y0)/s<max)||10;for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step)ticks.push([Date.UTC(y,0,1),String(y)])}
-  for(const [t,l] of ticks){const x=X(t).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${m.t+ih}" y2="${m.t+ih+5}" stroke="var(--grey)"/><text x="${x}" y="${H-8}" text-anchor="middle">${l}</text>`}
-  const step=Math.max(1,Math.floor(view.length/(iw*2)));let d='';
-  for(let i=0;i<view.length;i+=step){const p=view[i];d+=`${i?'L':'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`}
-  const lp=view[view.length-1];d+=`L${X(lp.x).toFixed(1)},${Y(lp.y).toFixed(1)}`;
-  g+=`<path d="${d}L${X(lp.x).toFixed(1)},${m.t+ih}L${m.l},${m.t+ih}Z" fill="var(--fill)"/><path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linejoin="round"/>`;
-  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--ink)"/><circle cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4" fill="var(--red)"/><g id="hov"></g>`;
-  svg.innerHTML=g;geo={X,Y,m,ih,W,iw,x0,x1};
+  for(const v of yt){const y=f(Y(v));g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--rule)"/><text x="${m.l-6}" y="${y}" dy="4" text-anchor="end">${num(v/1e6,{maximumSignificantDigits:3})}</text>`}
+  let YR=null;
+  if(hasR){const rv=R.ratio.map(r=>r.y),rt=nice(Math.min(...rv)*.95,Math.max(...rv)*1.05,sm?4:5),a=rt[0],b=rt[rt.length-1];YR=v=>m.t+ih-(v-a)/(b-a)*ih;
+    for(const v of rt)g+=`<text class="r" x="${W-m.r+6}" y="${f(YR(v))}" dy="4">${num(v,{maximumFractionDigits:1})}%</text>`}
+  const days=(x1-x0)/DAY,ticks=[];
+  if(days<900){const st=days<120?1:days<400?2:days<700?3:4,d0=new Date(x0);for(let y=d0.getUTCFullYear(),mo=d0.getUTCMonth()+1;;mo++){if(mo>11){mo=0;y++}const t=Date.UTC(y,mo,1);if(t>x1)break;if(mo%st===0)ticks.push([t,`${MES[mo]} ${String(y).slice(2)}`])}}
+  else{const y0=new Date(x0).getUTCFullYear()+1,y1=new Date(x1).getUTCFullYear(),mx=Math.max(2,Math.floor(iw/(sm?52:64))),st=[1,2,5,10].find(k=>(y1-y0)/k<mx)||10;for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st)ticks.push([Date.UTC(y,0,1),String(y)])}
+  for(const [t,l] of ticks){const x=f(X(t));g+=`<line x1="${x}" x2="${x}" y1="${m.t+ih}" y2="${m.t+ih+5}" stroke="var(--grey)"/><text x="${x}" y="${H-8}" text-anchor="middle">${l}</text>`}
+  const P=R.pts,y0=Y(useLog?lo:Math.min(Math.max(0,lo),hi));
+  if(s.type==='bar'){const bw=Math.max(1,Math.min(48,iw/P.length*.75));let d='';for(const p of P){const x=X(p.x)-bw/2,y=Y(p.y);d+=`M${f(x)},${f(Math.min(y,y0))}h${f(bw)}v${f(Math.max(.5,Math.abs(y-y0)))}h${f(-bw)}Z`}g+=`<path d="${d}" fill="var(--red)" opacity=".85"/>`}
+  else{const st=Math.max(1,Math.floor(P.length/(iw*2)));let d='';for(let i=0;i<P.length;i+=st)d+=`${i?'L':'M'}${f(X(P[i].x))},${f(Y(P[i].y))}`;const lp=P[P.length-1];d+=`L${f(X(lp.x))},${f(Y(lp.y))}`;
+    g+=`<path d="${d}L${f(X(lp.x))},${f(y0)}L${f(X(P[0].x))},${f(y0)}Z" fill="var(--fill)"/><path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linejoin="round"/>`}
+  const mline=(fl,col,w)=>{let d='',pen=false;for(const p of P){if(p[fl]==null){pen=false;continue}d+=`${pen?'L':'M'}${f(X(p.x))},${f(Y(p[fl]))}`;pen=true}return d?`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`:''};
+  if(ma&&s.ma5)g+=mline('m5','var(--ink)',1.4);
+  if(ma&&s.ma22)g+=mline('m22','var(--grey)',2.2);
+  for(const a of R.avgs)if(a.x1>a.x0)g+=`<line x1="${f(X(a.x0))}" x2="${f(X(a.x1))}" y1="${f(Y(a.y))}" y2="${f(Y(a.y))}" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  if(hasR){let d='';R.ratio.forEach(r=>{if(r.x1>r.x0)d+=`M${f(X(r.x0))},${f(YR(r.y))}H${f(X(r.x1))}`});g+=`<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.6"/>`}
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--ink)"/><g data-h></g>`;
+  svg.innerHTML=g;ch.geo={X,Y,m,ih,W,iw,x0,x1};
 }
-function hover(e){
-  if(!geo||!view.length)return;const r=svg.getBoundingClientRect(),px=e.clientX-r.left;
-  if(px<geo.m.l-10||px>geo.W){leave();return}
-  const xv=geo.x0+(px-geo.m.l)/geo.iw*(geo.x1-geo.x0);let lo=0,hi=view.length-1;
-  while(hi-lo>1){const k=(lo+hi)>>1;if(view[k].x<xv)lo=k;else hi=k}
-  const p=Math.abs(view[lo].x-xv)<Math.abs(view[hi].x-xv)?view[lo]:view[hi],x=geo.X(p.x),y=geo.Y(p.y);
-  $('#hov').innerHTML=`<line x1="${x}" x2="${x}" y1="${geo.m.t}" y2="${geo.m.t+geo.ih}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>`;
-  tip.replaceChildren();const b=document.createElement('b');b.textContent=fd(p.d);tip.append(b);
-  const line=t=>{const s=document.createElement('div');s.textContent=t;tip.append(s)};
-  line(`Corrientes: ${money(p.n)}`);if(p.r!=null)line(`Pesos de hoy: ${money(p.r)}`);
-  tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=`${Math.max(4,Math.min(x+12+tw>geo.W?x-12-tw:x+12,geo.W-tw-4))}px`;
+function hover(ch,e){
+  const R=ch.res,G=ch.geo;if(!R||!G)return;const r=ch.svg.getBoundingClientRect(),px=e.clientX-r.left;
+  if(px<G.m.l-10||px>G.W){leave(ch);return}
+  const xv=G.x0+(px-G.m.l)/G.iw*(G.x1-G.x0),P=R.pts;let lo=0,hi=P.length-1;
+  while(hi-lo>1){const k=(lo+hi)>>1;if(P[k].x<xv)lo=k;else hi=k}
+  const p=Math.abs(P[lo].x-xv)<Math.abs(P[hi].x-xv)?P[lo]:P[hi],x=G.X(p.x),y=G.Y(p.y);
+  ch.svg.querySelector('[data-h]').innerHTML=`<line x1="${x}" x2="${x}" y1="${G.m.t}" y2="${G.m.t+G.ih}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>`;
+  const t=ch.tip,s=ch.st;t.replaceChildren();const b=document.createElement('b');b.textContent=p.lab;t.append(b);
+  const line=(txt,col)=>{const d=document.createElement('div');d.textContent=txt;if(col)d.style.color=col;t.append(d)};
+  line(`${R.real?'Pesos de hoy':'Corrientes'}: ${money(p.y)}`);
+  if(s.freq==='d'&&s.ma5&&p.m5!=null)line(`MM 5 ruedas: ${money(p.m5)}`);
+  if(s.freq==='d'&&s.ma22&&p.m22!=null)line(`MM 22 ruedas: ${money(p.m22)}`);
+  const inM=a=>a.find(o=>p.x>=mStart(o.k)&&p.x<mEnd(o.k));
+  const av=inM(R.avgs);if(av)line(`Promedio del mes: ${money(av.y)}`);
+  const ra=inM(R.ratio);if(ra)line(`Ratio CC / dep. mes ant.: ${num(ra.y,{minimumFractionDigits:2,maximumFractionDigits:2})}%`,'var(--blue)');
+  t.hidden=false;const tw=t.offsetWidth;t.style.left=`${Math.max(4,Math.min(x+12+tw>G.W?x-12-tw:x+12,G.W-tw-4))}px`;
 }
-function leave(){tip.hidden=true;const h=$('#hov');if(h)h.innerHTML=''}
-svg.addEventListener('pointermove',hover);svg.addEventListener('pointerdown',hover);svg.addEventListener('pointerleave',leave);
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;render()});
-document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{st.range=b.dataset.range;render()});
-$('#log').onchange=e=>{st.log=e.target.checked;render()};
-$('#csv').onclick=()=>{
-  if(!view.length)return;const f=v=>v==null?'':String(v).replace('.',',');
-  const rows=['fecha;base_corriente_millones_ars;base_pesos_de_hoy_millones_ars',...view.map(p=>`${p.d};${f(p.n)};${f(p.r==null?null:+p.r.toFixed(2))}`)];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}));a.download=`base_monetaria_${hoy}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
-const ro=new ResizeObserver(draw);ro.observe(svg);
-render();load();
+function leave(ch){ch.tip.hidden=true;const h=ch.svg.querySelector('[data-h]');if(h)h.innerHTML=''}
+function csv(ch){
+  const R=ch.res;if(!R)return;const s=ch.st,dec=v=>v==null?'':String(+v.toFixed(4)).replace('.',',');
+  const inM=(a,x)=>a.find(o=>x>=mStart(o.k)&&x<mEnd(o.k));
+  const cols=['periodo',`valor_millones_ars_${R.real?'pesos_de_hoy':'corrientes'}`];
+  const md=s.freq==='d';if(md&&s.ma5)cols.push('mm5');if(md&&s.ma22)cols.push('mm22');if(s.avg)cols.push('promedio_mes');if(R.ratio.length)cols.push('ratio_cc_dep_mes_ant_pct');
+  const rows=[cols.join(';'),...R.pts.map(p=>{const r=[p.key,dec(p.y)];if(md&&s.ma5)r.push(dec(p.m5));if(md&&s.ma22)r.push(dec(p.m22));if(s.avg)r.push(dec(inM(R.avgs,p.x)?.y));if(R.ratio.length)r.push(dec(inM(R.ratio,p.x)?.y));return r.join(';')})];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}));a.download=`${ch.cfg.id}_${hoy}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+for(const c of CFG)charts[c.id]=makeChart(c);
+const cerP=serie(30,'2002-01-01').then(c=>{
+  if(!c.length)throw new Error('CER vacío');
+  cerD=c.map(x=>x[0]);cerV=c.map(x=>x[1]);let i=cerD.length-1;while(i>0&&cerD[i]>hoy)i--;cerHoy=cerV[i];cerHoyD=cerD[i];
+  document.getElementById('sub').textContent=`Cinco series del balance del BCRA y del sistema financiero, en pesos corrientes o ajustadas por CER al ${fd(cerHoyD)} (${num(cerHoy,{maximumFractionDigits:4})}). Cada gráfico tiene sus propios controles.`;
+}).catch(e=>{document.getElementById('sub').textContent=`No se pudo leer el CER (${e.message}).`;throw e});
+cerP.catch(()=>{});
+for(const c of CFG)loadChart(charts[c.id],cerP);
 }
 </script>
 </body>

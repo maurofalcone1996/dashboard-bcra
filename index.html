@@ -22,33 +22,28 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 .top{border-top:10px solid var(--ink);padding-bottom:8px}
 .lbl{font-size:14px;font-weight:600;color:var(--grey);margin:0 0 10px}
 h1{font-weight:800;font-stretch:112%;font-size:clamp(30px,4.4vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
-h2{font-weight:800;font-stretch:112%;font-size:clamp(22px,2.6vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-weight:800;font-stretch:112%;font-size:clamp(16px,1.5vw,19px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
 .sub{margin:0 0 16px;color:var(--grey);max-width:75ch}
 .links{display:flex;gap:8px 18px;flex-wrap:wrap;font-weight:600;font-size:15px}
 .links a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--red);padding:6px 0}
-.chart{border-top:4px solid var(--ink);margin-top:clamp(12px,2vw,24px)}
-.find{margin:0 0 14px;color:var(--grey)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:0 0 18px}
-.kpis div{padding:10px 0 12px;border-top:1px solid var(--rule)}
-.kpis dt{font-size:13px;color:var(--grey)}
-.kpis dd{margin:2px 0 0;font-weight:800;font-stretch:112%;font-size:clamp(20px,2.2vw,28px);line-height:1.1;white-space:nowrap}
-.kpis small{display:block;font-size:13px;color:var(--grey)}
-.ctrls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
-.seg{display:inline-flex;border:2px solid var(--ink);flex-wrap:wrap}
-.seg button,.tg button,.ghost{font:600 14px Archivo,sans-serif;min-height:42px;padding:0 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
-.seg button+button{border-left:2px solid var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px) clamp(20px,3vw,44px);max-width:1340px;margin:0 auto;padding:clamp(16px,2.5vw,32px) max(5vw,16px)}
+.chart{border-top:4px solid var(--ink);padding-top:12px}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);flex-wrap:wrap}
+.seg button,.tg button,.ghost{font:600 12px Archivo,sans-serif;min-height:28px;padding:0 8px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
 .seg button.on,.tg button.on{background:var(--ink);color:var(--bg)}
 .tg{display:contents}
-.tg button{border:2px solid var(--ink)}
+.tg button{border:1.5px solid var(--ink)}
 .tg button[data-t=ratio]{border-color:var(--blue)}
 .tg button[data-t=ratio].on{background:var(--blue);color:#fff}
 button:disabled{opacity:.35;cursor:not-allowed}
-.ghost{border:2px solid var(--rule)}
+.ghost{border:1.5px solid var(--rule)}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--grey);margin:0 0 4px}
-.lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.sw{width:18px;height:0;border-top:3px solid currentColor}
-.fig{position:relative;min-height:380px;border-top:3px solid var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--grey);margin:0 0 4px}
+.lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sw{width:14px;height:0;border-top:3px solid currentColor}
+.fig{position:relative;min-height:300px;border-top:2px solid var(--ink)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .fig text{font:12px Archivo,sans-serif;fill:var(--grey)}
 .fig text.r{fill:var(--blue)}
@@ -59,8 +54,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .notes{color:var(--grey);font-size:14px;border-top:1px solid var(--rule);margin-top:24px}
 .notes p{max-width:85ch;margin:0 0 8px}
 .notes a{color:inherit}
-@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:320px}}
-@media(max-width:420px){.seg button,.tg button{padding:0 9px}}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.seg button,.tg button{padding:0 7px}}
 </style>
 </head>
 <body>
@@ -70,7 +65,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <p class="sub" id="sub">Descargando datos del BCRA…</p>
   <nav class="links" id="nav"></nav>
 </header>
-<main id="charts"></main>
+<main id="charts" class="grid2"></main>
 <footer class="band notes">
   <p><b>Fuente:</b> API de Estadísticas Monetarias v4.0 del BCRA (<a href="https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp">catálogo de APIs</a>). Variables: 15 base monetaria; 198 «Otros» (posición del BCRA en pases/repo, desde el 15/07/2025); 1265 depósitos del gobierno en el BCRA en pesos (desde 2024); 19 cuentas corrientes de las entidades en el BCRA; 1369 depósitos totales en pesos del total de sectores; 30 CER. Todo en millones de ARS; se consulta en vivo al abrir la página.</p>
   <p><b>Ajuste por CER:</b> valor en pesos de hoy = valor nominal × CER de hoy ÷ CER de la fecha. El CER sigue al IPC con rezago, así que los meses recientes todavía no reflejan toda la inflación. Las series ajustadas empiezan el 2/2/2002.</p>
@@ -114,21 +109,15 @@ async function serie(id,desde,prog){
   return [...m].sort((a,b)=>a[0]<b[0]?-1:1);
 }
 
-const tpl=c=>`<section class="band chart" id="${c.id}">
- <h2>${c.title}</h2><p class="find" data-k="find">Cargando…</p>
- <dl class="kpis">
-  <div><dt>Último dato</dt><dd data-k="k1">–</dd><small data-k="k1s"></small></div>
-  <div><dt>Variación en 30 días</dt><dd data-k="k2">–</dd><small data-k="k2s"></small></div>
-  <div><dt>Variación interanual</dt><dd data-k="k3">–</dd><small data-k="k3s"></small></div>
-  <div><dt>Máximo del período</dt><dd data-k="k4">–</dd><small data-k="k4s"></small></div>
- </dl>
+const tpl=c=>`<section class="chart" id="${c.id}">
+ <h2>${c.title}</h2>
  <div class="ctrls">
-  <div class="seg" data-g="mode" role="group" aria-label="Unidad"><button type="button" data-v="nom">Corrientes</button><button type="button" data-v="real">Ajustada por CER</button></div>
+  <div class="seg" data-g="mode" role="group" aria-label="Unidad"><button type="button" data-v="nom" title="Pesos corrientes">Corrientes</button><button type="button" data-v="real" title="Ajustada por CER">CER</button></div>
   <div class="seg" data-g="range" role="group" aria-label="Período">${RANGES.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>
-  <div class="seg" data-g="freq" role="group" aria-label="Frecuencia"><button type="button" data-v="d">Diaria</button><button type="button" data-v="w">Prom. semanal</button><button type="button" data-v="m">Prom. mensual</button></div>
+  <div class="seg" data-g="freq" role="group" aria-label="Frecuencia"><button type="button" data-v="d">Diaria</button><button type="button" data-v="w" title="Promedio semanal">Semanal</button><button type="button" data-v="m" title="Promedio mensual">Mensual</button></div>
   <div class="seg" data-g="type" role="group" aria-label="Tipo de gráfico"><button type="button" data-v="line">Líneas</button><button type="button" data-v="bar">Barras</button></div>
-  <div class="tg"><button type="button" data-t="ma5">MM 5 ruedas</button><button type="button" data-t="ma22">MM 22 ruedas</button><button type="button" data-t="avg">Promedio del mes</button>${c.ratio?'<button type="button" data-t="ratio">Ratio CC / depósitos mes ant.</button>':''}<button type="button" data-t="log">Escala log.</button></div>
-  <button type="button" class="ghost" data-a="csv">Descargar CSV</button>
+  <div class="tg"><button type="button" data-t="ma5" title="Media móvil de 5 ruedas">MM5</button><button type="button" data-t="ma22" title="Media móvil de 22 ruedas">MM22</button><button type="button" data-t="avg" title="Promedio de cada mes (línea punteada)">Prom. mes</button>${c.ratio?'<button type="button" data-t="ratio" title="Promedio mensual de CC sobre promedio de depósitos totales del mes anterior">CC / dep. mes ant.</button>':''}<button type="button" data-t="log" title="Escala logarítmica">Log</button></div>
+  <button type="button" class="ghost" data-a="csv" title="Descargar CSV">CSV</button>
  </div>
  <div class="meta"><span data-k="unit"></span><span data-k="lg" style="display:contents"></span></div>
  <div class="fig"><svg role="img" aria-label="${c.title}"></svg><div class="tip" hidden></div><div class="msg"><span data-k="msg">Descargando datos del BCRA…</span></div></div>
@@ -164,19 +153,12 @@ async function loadChart(ch,cerP){
     const [raw]=await Promise.all([serie(ch.cfg.v,ch.cfg.desde,(g,n)=>ch.k('msg').textContent=`Descargando datos del BCRA… ${num(g)} de ${num(n)}`),cerP]);
     if(!raw.length)throw new Error('la API devolvió una serie vacía');
     ch.daily=raw.map(([d,n])=>{const c=d>=cerD[0]?cerAt(d):null;return{d,x:tx(d),n,r:c?n*cerHoy/c:null}});
-    msg.hidden=true;finding(ch);update(ch);
+    msg.hidden=true;update(ch);
     if(ch.cfg.id==='dep'&&charts.cc){sync(charts.cc);if(charts.cc.daily)update(charts.cc)}
   }catch(e){
-    ch.k('msg').textContent=`No se pudo leer la API del BCRA (${e.message}).`;ch.k('find').textContent='Sin datos por ahora.';
+    ch.k('msg').textContent=`No se pudo leer la API del BCRA (${e.message}).`;
     const b=document.createElement('button');b.type='button';b.className='ghost';b.id='r-'+ch.cfg.id;b.textContent='Reintentar';b.onclick=()=>loadChart(ch,cerP);msg.append(b);
   }
-}
-function ago(a,days){const lim=a[a.length-1].x-days*DAY;let r=null;for(const p of a){if(p.x<=lim)r=p;else break}return r}
-function finding(ch){
-  const R=ch.daily.filter(p=>p.r!=null),N=ch.daily,lr=R[R.length-1],ln=N[N.length-1];
-  const yr=R.length?ago(R,365):null,yn=ago(N,365),mr=R.length?ago(R,30):null,mn=ago(N,30);
-  ch.k('find').textContent=yr&&yn?`En el último año: ${pct((lr.r/yr.r-1)*100)} ajustado por CER y ${pct((ln.n/yn.n-1)*100)} en pesos corrientes.`
-    :mr&&mn?`En los últimos 30 días: ${pct((lr.r/mr.r-1)*100)} ajustado por CER y ${pct((ln.n/mn.n-1)*100)} en pesos corrientes.`:'';
 }
 function agg(days,f){
   const g=new Map();for(const p of days){const key=f==='m'?p.d.slice(0,7):monday(p.x);let o=g.get(key);if(!o)g.set(key,o={key,s:0,c:0,d:p.d});o.s+=p.y;o.c++}
@@ -208,17 +190,12 @@ function update(ch){
   sync(ch);if(!ch.daily)return;
   const R=ch.res=compute(ch),s=ch.st,k=ch.k;
   if(!R){ch.svg.innerHTML='';k('unit').textContent='No hay datos suficientes en este período.';return}
-  const last=R.all[R.all.length-1],m1=ago(R.all,30),m12=ago(R.all,365),mx=R.days.reduce((a,p)=>p.y>a.y?p:a,R.days[0]);
-  k('k1').textContent=money(last.y);k('k1s').textContent=`al ${fd(last.d)}`;
-  k('k2').textContent=m1?pct((last.y/m1.y-1)*100):'–';k('k2s').textContent=m1?`desde ${fd(m1.d)}`:'';
-  k('k3').textContent=m12?pct((last.y/m12.y-1)*100):'–';k('k3s').textContent=m12?`desde ${fd(m12.d)}`:'sin un año de datos';
-  k('k4').textContent=money(mx.y);k('k4s').textContent=`el ${fd(mx.d)} · hoy ${pct((last.y/mx.y-1)*100)}`;
   k('unit').textContent=(R.real?`Billones de pesos del ${fd(cerHoyD)} (CER)`:'Billones de pesos corrientes')+(s.freq==='w'?' · promedios semanales':s.freq==='m'?' · promedios mensuales':'');
   const L=[['var(--red)','Serie','solid']];
   if(s.freq==='d'&&s.ma5)L.push(['var(--ink)','MM 5 ruedas','solid']);
   if(s.freq==='d'&&s.ma22)L.push(['var(--grey)','MM 22 ruedas','solid']);
   if(s.avg)L.push(['var(--ink)','Promedio del mes','dashed']);
-  if(R.ratio.length)L.push(['var(--blue)','Ratio CC / depósitos del mes anterior (eje derecho, %)','solid']);
+  if(R.ratio.length)L.push(['var(--blue)','CC / dep. mes ant. (eje der., %)','solid']);
   k('lg').innerHTML=L.length>1?L.map(([c,t,b])=>`<span class="lg" style="color:${c}"><i class="sw" style="border-top-style:${b}"></i><span style="color:var(--grey)">${t}</span></span>`).join(''):'';
   draw(ch);
 }

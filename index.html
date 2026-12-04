@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base monetaria BCRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;112,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobria, como la mesa de gráficos de un diario financiero.
+   IDEA: una pizarra de horarios suiza: cifras grandes colgadas a la izquierda, regla gruesa arriba.
+   PICTURE: la serie de la base monetaria a todo el ancho, con cursor de lectura.
+   COLOUR and TYPE: blanco, negro, rojo señal #e4002b, un gris; Archivo ancho 800 + Archivo.
+   LAYOUT: borde izquierdo estricto, columna de cifras a la izquierda y gráfico a la derecha; se apila bajo 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#767676,#9a9a9a);--rule:light-dark(#e4e4e4,#2a2a2a);--red:#e4002b;--fill:light-dark(rgba(228,0,43,.08),rgba(228,0,43,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+.top{border-top:10px solid var(--ink);padding-bottom:12px}
+.lbl{font-size:14px;font-weight:600;color:var(--grey);margin:0 0 10px}
+h1{font-weight:800;font-stretch:112%;font-size:clamp(30px,4.4vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance;max-width:22ch}
+.sub{margin:0;color:var(--grey);max-width:70ch}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-top:20px}
+.kpis{margin:0;border-top:3px solid var(--ink)}
+.kpis div{padding:14px 0 16px;border-bottom:1px solid var(--rule)}
+.kpis dt{font-size:14px;color:var(--grey)}
+.kpis dd{margin:2px 0 0;font-weight:800;font-stretch:112%;font-size:clamp(26px,2.6vw,34px);line-height:1.1;white-space:nowrap}
+.kpis small{display:block;font-size:13px;color:var(--grey);font-weight:400;font-stretch:100%;white-space:normal}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:2px solid var(--ink);flex-wrap:wrap}
+.seg button,.ghost{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:disabled{color:var(--grey);cursor:not-allowed}
+.ghost{border:2px solid var(--rule)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.unit{font-size:13px;color:var(--grey);margin:0 0 4px}
+.fig{position:relative;min-height:420px;border-top:3px solid var(--ink)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.fig text{font:12px Archivo,sans-serif;fill:var(--grey)}
+.tip{position:absolute;top:10px;pointer-events:none;background:var(--bg);border:2px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.4;white-space:nowrap;z-index:2}
+.tip b{display:block;font-size:14px}
+.msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;color:var(--grey);padding:20px}
+.msg[hidden]{display:none}
+.notes{color:var(--grey);font-size:14px;border-top:1px solid var(--rule);margin-top:24px}
+.notes p{max-width:80ch;margin:0 0 8px}
+.notes a{color:inherit}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;order:2}.fig{min-height:340px}}
+@media(max-width:420px){.kpis dd{font-size:24px}.seg button{padding:0 10px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <p class="lbl">Banco Central de la República Argentina · Base monetaria</p>
+  <h1 id="h">Base monetaria</h1>
+  <p class="sub" id="sub">Descargando datos del BCRA…</p>
+</header>
+<main class="band grid">
+  <dl class="kpis" id="kpis">
+    <div><dt>Último dato</dt><dd id="k1">–</dd><small id="k1s"></small></div>
+    <div><dt>Variación en 30 días</dt><dd id="k2">–</dd><small id="k2s"></small></div>
+    <div><dt>Variación interanual</dt><dd id="k3">–</dd><small id="k3s"></small></div>
+    <div><dt>Máximo del período</dt><dd id="k4">–</dd><small id="k4s"></small></div>
+  </dl>
+  <section>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Unidad">
+        <button type="button" data-mode="nom">Pesos corrientes</button>
+        <button type="button" data-mode="real">Ajustada por CER</button>
+      </div>
+      <div class="seg" role="group" aria-label="Período">
+        <button type="button" data-range="1">1A</button><button type="button" data-range="3">3A</button><button type="button" data-range="5">5A</button><button type="button" data-range="10">10A</button><button type="button" data-range="all">Todo</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="log"> Escala logarítmica</label>
+      <button type="button" class="ghost" id="csv">Descargar CSV</button>
+    </div>
+    <p class="unit" id="unit">Billones de pesos</p>
+    <div class="fig" id="fig">
+      <svg id="chart" role="img" aria-label="Gráfico de la base monetaria"></svg>
+      <div class="tip" id="tip" hidden></div>
+      <div class="msg" id="msg"><span id="msgt">Descargando datos del BCRA…</span></div>
+    </div>
+  </section>
+</main>
+<footer class="band notes">
+  <p><b>Fuente:</b> API de Estadísticas Monetarias v4.0 del BCRA (<a href="https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp">catálogo de APIs</a>): variable 15 (base monetaria, millones de ARS, diaria) y variable 30 (CER, base 2/2/2002 = 1). Los datos se consultan en vivo cada vez que se abre la página.</p>
+  <p><b>Ajuste:</b> valor en pesos de hoy = valor nominal × CER de hoy ÷ CER de la fecha. El CER sigue al IPC con rezago, así que los meses más recientes todavía no reflejan toda la inflación. La serie ajustada empieza el 2/2/2002, cuando arranca el CER.</p>
+</footer>
+<script>
+{
+const API='https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias', ID_BASE=15, ID_CER=30;
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(), hoy=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const tx=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const fd=s=>`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`;
+const num=(v,o)=>v.toLocaleString('es-AR',o);
+const money=v=>v>=1e6?`$${num(v/1e6,{minimumFractionDigits:1,maximumFractionDigits:v>=1e7?1:2})} bill.`:v>=1e3?`$${num(v/1e3,{maximumFractionDigits:1})} mil M`:`$${num(v,{maximumFractionDigits:0})} M`;
+const pct=v=>v==null||!isFinite(v)?'–':`${v>0?'+':v<0?'−':''}${num(Math.abs(v),{minimumFractionDigits:1,maximumFractionDigits:1})}%`;
+
+let st={mode:'nom',range:'10',log:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('bm-st')||'{}'))}catch(e){}
+let all=[], view=[], cerD=[], cerV=[], cerHoy=0, cerHoyD='';
+
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()}
+const prog={};
+function showProg(){const g=Object.values(prog).reduce((a,p)=>a+p[0],0),n=Object.values(prog).reduce((a,p)=>a+p[1],0);$('#msgt').textContent=`Descargando datos del BCRA… ${num(g)} de ${num(n||0)}`}
+async function serie(id,desde){
+  const L=3000,u=o=>`${API}/${id}?desde=${desde}&hasta=${hoy}&limit=${L}&offset=${o}`;
+  const first=await getJSON(u(0)), n=first.metadata?.resultset?.count||0, det=j=>j.results?.[0]?.detalle||[];
+  prog[id]=[det(first).length,n];showProg();
+  const rest=[];for(let o=L;o<n;o+=L)rest.push(getJSON(u(o)).then(j=>{prog[id][0]+=det(j).length;showProg();return j}));
+  const m=new Map();for(const j of [first,...await Promise.all(rest)])for(const x of det(j)){const v=+x.valor;if(isFinite(v))m.set(String(x.fecha).slice(0,10),v)}
+  return [...m].sort((a,b)=>a[0]<b[0]?-1:1);
+}
+function cerAt(s){let lo=0,hi=cerD.length-1,r=-1;while(lo<=hi){const k=(lo+hi)>>1;if(cerD[k]<=s){r=k;lo=k+1}else hi=k-1}return r<0?null:cerV[r]}
+
+async function load(){
+  $('#msg').hidden=false;$('#msgt').textContent='Descargando datos del BCRA…';
+  try{
+    const [b,c]=await Promise.all([serie(ID_BASE,'1996-01-01'),serie(ID_CER,'2002-01-01')]);
+    if(!b.length||!c.length)throw new Error('la API devolvió series vacías');
+    cerD=c.map(x=>x[0]);cerV=c.map(x=>x[1]);
+    const ci=cerD.length-1-[...cerD].reverse().findIndex(d=>d<=hoy);
+    cerHoy=cerV[ci];cerHoyD=cerD[ci];
+    all=b.map(([d,n])=>{const c=d>=cerD[0]?cerAt(d):null;return{d,x:tx(d),n,r:c?n*cerHoy/c:null}});
+    $('#msg').hidden=true;headline();render();
+  }catch(e){
+    $('#msgt').textContent=`No se pudo leer la API del BCRA (${e.message}). Puede estar caída momentáneamente.`;
+    if(!$('#retry')){const btn=document.createElement('button');btn.id='retry';btn.className='ghost';btn.type='button';btn.textContent='Reintentar';btn.onclick=load;$('#msg').append(btn)}
+    $('#sub').textContent='Sin datos por ahora.';
+  }
+}
+function ago(pts,days){const lim=pts[pts.length-1].x-days*864e5;let r=null;for(const p of pts){if(p.x<=lim)r=p;else break}return r}
+function headline(){
+  const pr=all.filter(p=>p.r!=null),last=pr[pr.length-1],y=ago(pr,365);
+  if(last&&y){const v=(last.r/y.r-1)*100;$('#h').textContent=`En pesos de hoy, la base monetaria ${v>=0?'creció':'cayó'} ${pct(Math.abs(v)).replace('+','')} en el último año`}
+  $('#sub').textContent=`Último dato: ${fd(all[all.length-1].d)}. Ajuste por CER al ${fd(cerHoyD)} (${num(cerHoy,{maximumFractionDigits:4})}).`;
+}
+function render(){
+  try{localStorage.setItem('bm-st',JSON.stringify(st))}catch(e){}
+  const real=st.mode==='real';
+  document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===st.mode);b.setAttribute('aria-pressed',b.dataset.mode===st.mode)});
+  document.querySelectorAll('[data-range]').forEach(b=>{b.classList.toggle('on',b.dataset.range===st.range);b.setAttribute('aria-pressed',b.dataset.range===st.range)});
+  $('#log').checked=st.log;
+  if(!all.length)return;
+  let pts=all.filter(p=>!real||p.r!=null).map(p=>({...p,y:real?p.r:p.n}));
+  const full=pts, last=pts[pts.length-1];
+  if(st.range!=='all'){const cut=`${+last.d.slice(0,4)-+st.range}${last.d.slice(4)}`;pts=pts.filter(p=>p.d>=cut)}
+  view=pts;
+  $('#unit').textContent=real?`Billones de pesos del ${fd(cerHoyD)} (ajustado por CER)`+(st.range==='all'?' · desde 2002':''):'Billones de pesos corrientes';
+  const m1=ago(full,30),m12=ago(full,365);
+  $('#k1').textContent=money(last.y);$('#k1s').textContent=`al ${fd(last.d)}`;
+  $('#k2').textContent=m1?pct((last.y/m1.y-1)*100):'–';$('#k2s').textContent=m1?`desde ${fd(m1.d)}`:'';
+  $('#k3').textContent=m12?pct((last.y/m12.y-1)*100):'–';$('#k3s').textContent=m12?`desde ${fd(m12.d)}`:'';
+  const mx=pts.reduce((a,p)=>p.y>a.y?p:a,pts[0]);
+  $('#k4').textContent=money(mx.y);$('#k4s').textContent=`el ${fd(mx.d)} · hoy está ${pct((last.y/mx.y-1)*100)}`;
+  draw();
+}
+
+const svg=$('#chart'),tip=$('#tip');let geo=null;
+function linTicks(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const o=[];for(let i=0;i*s<max+s;i++){o.push(i*s);if(i*s>=max)break}return o}
+function logTicks(a,b){let o=[];for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++)for(const k of [1,2,5])o.push(k*10**e);o=o.filter(v=>v>=a&&v<=b);if(o.length>8)o=o.filter(v=>Math.log10(v)%1===0);return o}
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||view.length<2)return;
+  const sm=W<520,m={l:sm?40:52,r:sm?8:14,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const x0=view[0].x,x1=view[view.length-1].x,ys=view.map(p=>p.y);
+  let lo=Math.min(...ys),hi=Math.max(...ys),yt,Y;
+  if(st.log){lo*=.92;hi*=1.08;yt=logTicks(lo,hi);const a=Math.log(lo),b=Math.log(hi);Y=v=>m.t+ih-(Math.log(v)-a)/(b-a)*ih}
+  else{yt=linTicks(hi/1e6,sm?4:6).map(v=>v*1e6);lo=0;hi=yt[yt.length-1];Y=v=>m.t+ih-v/hi*ih}
+  const X=v=>m.l+(v-x0)/(x1-x0)*iw;
+  const fmtY=v=>num(v/1e6,{maximumSignificantDigits:3});
+  let g='';
+  for(const v of yt){const y=Y(v).toFixed(1);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--rule)"/><text x="${m.l-6}" y="${y}" dy="4" text-anchor="end">${fmtY(v)}</text>`}
+  const days=(x1-x0)/864e5,ticks=[];
+  if(days<900){const step=days<400?2:days<700?3:4,d0=new Date(x0);for(let y=d0.getUTCFullYear(),mo=d0.getUTCMonth()+1;;mo++){if(mo>11){mo=0;y++}const t=Date.UTC(y,mo,1);if(t>x1)break;if(mo%step===0)ticks.push([t,`${MES[mo]} ${String(y).slice(2)}`])}}
+  else{const y0=new Date(x0).getUTCFullYear()+1,y1=new Date(x1).getUTCFullYear(),max=Math.max(2,Math.floor(iw/(sm?52:64))),step=[1,2,5,10].find(s=>(y1-y0)/s<max)||10;for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step)ticks.push([Date.UTC(y,0,1),String(y)])}
+  for(const [t,l] of ticks){const x=X(t).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${m.t+ih}" y2="${m.t+ih+5}" stroke="var(--grey)"/><text x="${x}" y="${H-8}" text-anchor="middle">${l}</text>`}
+  const step=Math.max(1,Math.floor(view.length/(iw*2)));let d='';
+  for(let i=0;i<view.length;i+=step){const p=view[i];d+=`${i?'L':'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`}
+  const lp=view[view.length-1];d+=`L${X(lp.x).toFixed(1)},${Y(lp.y).toFixed(1)}`;
+  g+=`<path d="${d}L${X(lp.x).toFixed(1)},${m.t+ih}L${m.l},${m.t+ih}Z" fill="var(--fill)"/><path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--ink)"/><circle cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4" fill="var(--red)"/><g id="hov"></g>`;
+  svg.innerHTML=g;geo={X,Y,m,ih,W,iw,x0,x1};
+}
+function hover(e){
+  if(!geo||!view.length)return;const r=svg.getBoundingClientRect(),px=e.clientX-r.left;
+  if(px<geo.m.l-10||px>geo.W){leave();return}
+  const xv=geo.x0+(px-geo.m.l)/geo.iw*(geo.x1-geo.x0);let lo=0,hi=view.length-1;
+  while(hi-lo>1){const k=(lo+hi)>>1;if(view[k].x<xv)lo=k;else hi=k}
+  const p=Math.abs(view[lo].x-xv)<Math.abs(view[hi].x-xv)?view[lo]:view[hi],x=geo.X(p.x),y=geo.Y(p.y);
+  $('#hov').innerHTML=`<line x1="${x}" x2="${x}" y1="${geo.m.t}" y2="${geo.m.t+geo.ih}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="5" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>`;
+  tip.replaceChildren();const b=document.createElement('b');b.textContent=fd(p.d);tip.append(b);
+  const line=t=>{const s=document.createElement('div');s.textContent=t;tip.append(s)};
+  line(`Corrientes: ${money(p.n)}`);if(p.r!=null)line(`Pesos de hoy: ${money(p.r)}`);
+  tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=`${Math.max(4,Math.min(x+12+tw>geo.W?x-12-tw:x+12,geo.W-tw-4))}px`;
+}
+function leave(){tip.hidden=true;const h=$('#hov');if(h)h.innerHTML=''}
+svg.addEventListener('pointermove',hover);svg.addEventListener('pointerdown',hover);svg.addEventListener('pointerleave',leave);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;render()});
+document.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{st.range=b.dataset.range;render()});
+$('#log').onchange=e=>{st.log=e.target.checked;render()};
+$('#csv').onclick=()=>{
+  if(!view.length)return;const f=v=>v==null?'':String(v).replace('.',',');
+  const rows=['fecha;base_corriente_millones_ars;base_pesos_de_hoy_millones_ars',...view.map(p=>`${p.d};${f(p.n)};${f(p.r==null?null:+p.r.toFixed(2))}`)];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}));a.download=`base_monetaria_${hoy}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+render();load();
+}
+</script>
+</body>
+</html>
